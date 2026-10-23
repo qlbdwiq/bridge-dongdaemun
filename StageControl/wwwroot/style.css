@@ -1191,3 +1191,197 @@ summary {
     margin-top: 10px;
   }
 }
+
+/* The image has explicit contained dimensions; side bars are never input targets. */
+#screenbox {
+  height: 52dvh;
+  min-height: 180px;
+  max-height: 900px;
+  isolation: isolate;
+  background: #03070d;
+  touch-action: none;
+}
+#screen {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  flex: none;
+  object-fit: contain;
+}
+#screenbox.is-controlling #screen {
+  cursor: none;
+}
+#screenbox:fullscreen,
+#screenbox.expanded {
+  height: 100dvh !important;
+  width: 100vw;
+  min-height: 0;
+  max-height: none;
+  border: 0;
+}
+#screenbox.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+}
+body.remote-expanded {
+  overflow: hidden;
+}
+#cursorLayer {
+  position: absolute;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 2;
+}
+#remoteCursor {
+  position: absolute;
+  width: 24px;
+  height: 28px;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 1px #0009);
+}
+#remoteCursor svg {
+  width: 24px;
+  height: 28px;
+  position: absolute;
+  inset: 0;
+}
+#remoteCursor .cursor-hand,
+#remoteCursor .cursor-symbol {
+  display: none;
+}
+#remoteCursor[data-shape="pointer"] .cursor-arrow {
+  display: none;
+}
+#remoteCursor[data-shape="pointer"] .cursor-hand {
+  display: block;
+}
+#remoteCursor:not([data-shape="default"]):not([data-shape="pointer"]):not(
+    [data-shape="progress"]
+  )
+  .cursor-arrow {
+  display: none;
+}
+#remoteCursor:not([data-shape="default"]):not([data-shape="pointer"]):not(
+    [data-shape="progress"]
+  )
+  .cursor-symbol {
+  display: block;
+}
+.cursor-symbol {
+  font: 24px/28px monospace;
+  color: white;
+  text-shadow:
+    -1px -1px #111,
+    1px 1px #111,
+    -1px 1px #111,
+    1px -1px #111;
+  transform: translate(-45%, -45%);
+}
+#remoteCursor[data-shape="text"] .cursor-symbol::after {
+  content: "I";
+}
+#remoteCursor[data-shape="crosshair"] .cursor-symbol::after {
+  content: "+";
+}
+#remoteCursor[data-shape="wait"] .cursor-symbol::after {
+  content: "◌";
+}
+#remoteCursor[data-shape="not-allowed"] .cursor-symbol::after {
+  content: "⊘";
+}
+#remoteCursor[data-shape="move"] .cursor-symbol::after {
+  content: "✥";
+}
+#remoteCursor[data-shape="ew-resize"] .cursor-symbol::after {
+  content: "↔";
+}
+#remoteCursor[data-shape="ns-resize"] .cursor-symbol::after {
+  content: "↕";
+}
+#remoteCursor[data-shape="nwse-resize"] .cursor-symbol::after {
+  content: "⤡";
+}
+#remoteCursor[data-shape="nesw-resize"] .cursor-symbol::after {
+  content: "⤢";
+}
+.remote-keyboard {
+  position: absolute !important;
+  left: 12px;
+  bottom: 12px;
+  width: 2px !important;
+  height: 2px !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  opacity: 0.01;
+  resize: none;
+  pointer-events: none;
+  font-size: 16px;
+}
+.remote-keyboard:focus {
+  outline: none;
+}
+.fullscreen-toolbar {
+  position: absolute;
+  z-index: 6;
+  top: calc(12px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 9px 12px;
+  border: 1px solid #49627a;
+  border-radius: 11px;
+  background: #101b2cef;
+  box-shadow: 0 4px 25px #0007;
+  backdrop-filter: blur(12px);
+}
+.fullscreen-toolbar > span {
+  font-size: 11px;
+  color: #c4d5e8;
+  line-height: 1.5;
+  max-width: 100%;
+}
+.fullscreen-toolbar button {
+  font-size: 11px;
+  min-height: 38px;
+  padding: 7px 11px;
+}
+#fullscreenNotice:not(:empty) {
+  flex-basis: 100%;
+  color: #ffbdce;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#streamResolution {
+  margin: 0 0 12px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .fullscreen-toolbar {
+    gap: 5px;
+    padding: 7px;
+    top: calc(7px + env(safe-area-inset-top));
+  }
+  .fullscreen-toolbar button {
+    min-height: 40px;
+    padding: 6px 8px;
+    font-size: 10px;
+  }
+  .fullscreen-toolbar > span:first-child {
+    flex-basis: 100%;
+    text-align: center;
+  }
+}
+
+#screenbox:fullscreen,
+#screenbox.expanded {
+  height: var(--remote-height, 100dvh) !important;
+}

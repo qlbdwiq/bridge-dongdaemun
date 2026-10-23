@@ -1,6 +1,6 @@
 # StageControl
 
-Windows 10/11 x64 행사 안내·실제 프로그램 전환·LAN 원격 콘솔 제어 프로그램입니다. **v0.1.0-preview.4 — 현장 투입 전 Windows 및 실장비 검증이 필요한 미리보기입니다.**
+Windows 10/11 x64 행사 안내·실제 프로그램 전환·LAN 원격 콘솔 제어 프로그램입니다. **v0.1.0-preview.5 — 현장 투입 전 Windows 및 실장비 검증이 필요한 미리보기입니다.**
 
 ## 실행
 
@@ -18,8 +18,10 @@ Windows 10/11 x64 행사 안내·실제 프로그램 전환·LAN 원격 콘솔 �
 - WPF 전체 화면 안내, 텍스트/색상/폰트/정렬/이미지/로고/배경/현재 시각/카운트다운, JSON 프리셋
 - 실제 Windows 창 열거·이동·복귀·최소화·최대화·정상 종료 요청, 등록 EXE 실행
 - 내장 ASP.NET Core HTTPS, 모바일 웹 제어판, QR, 관리자/보기 전용 인증, 시도 제한, 세션 만료, 감사 로그
-- GDI 콘솔 화면 JPEG 캡처 → WSS 스트림, 전체/개별 모니터, SendInput 마우스·키보드·유니코드 텍스트
-- 한 기기 제어권, 15초 무입력 시 해제, 끊김/배경 전환 시 키·마우스 해제, 로컬 긴급 중지
+- GDI 콘솔 화면 JPEG 캡처 → 양방향 WSS, 세로/가로 창 맞춤 및 레터박스, 창·전체 화면 크기에 따라 전송 해상도 자동 조정
+- 전체 화면 안의 제어권/입력 중지/키보드/단축키 도구, 드래그 없이 마우스 이동, PC 커서 위치·일반 모양 동기화
+- SendInput 클릭/휠/드래그·실시간 키 입력·브라우저 한글 IME 조합 완료 시 유니코드 전송
+- 한 기기 제어권, 활성 원격 탭의 연결 확인으로 제어권 유지, 끊김/포커스 이탈 시 키·마우스 해제, 로컬 긴급 중지
 
 WebRTC/H.264, 하드웨어 캡처, 30FPS 보장, 파일 전송과 클립보드 동기화는 구현하지 않았습니다. AnyDesk 수준의 성능/호환성으로 소개하지 않습니다. Windows 보안 데스크톱과 다른 권한 프로세스의 입력 제약을 우회하지 않습니다.
 
@@ -46,6 +48,7 @@ dotnet publish StageControl -c Release -r win-x64 --self-contained true -o artif
 python -m pip install playwright
 python -m playwright install chromium
 python tests/ui-smoke.py
+python tests/remote-ui.py
 ```
 
 테스트용 API/화면 데이터를 이용해 반응형 레이아웃, 탭 이동, 버튼 연결, 문구 저장과 권한별 UI를 검사합니다. 실제 Windows 캡처/입력은 검사하지 않습니다. 스크린샷과 기록은 `artifacts/ui`에 생성됩니다. 시스템 Chromium이 없으면 Playwright가 설치한 브라우저를 사용합니다.

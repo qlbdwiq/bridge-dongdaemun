@@ -4,3 +4,5 @@ artifacts/
 .vs/
 StageControl/settings.json*
 StageControl/audit.log*
+__pycache__/
+*.pyc

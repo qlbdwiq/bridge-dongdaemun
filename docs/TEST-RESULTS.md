@@ -6,7 +6,7 @@
 
 - Release 컴파일: 통과 (초기 빌드 경고 0/오류 0; 최종 publish 결과는 artifacts/publish.log 참고).
 - Windows x64 self-contained publish: 결과 PE32+ GUI x86-64 실행 파일 및 런타임 DLL 생성. Windows에서 실행한 결과와 구분합니다.
-- `dotnet run --project tests -c Release`: LAN 허용/공인 IP 차단, IPv4 mapped 주소, 음수 원점/다중 모니터 좌표/경계값/NaN 거부, PBKDF2 암호 정오 검증, UTF-8 설정 저장·재로드·손상 설정 보존. 총 1,028개 검사 통과. 상세 기록은 artifacts/core-checks.log 참고.
+- `dotnet run --project tests -c Release`: LAN 허용/공인 IP 차단, IPv4 mapped 주소, 음수 원점/다중 모니터 좌표/경계값/NaN 거부, PBKDF2 암호 정오 검증, UTF-8 설정 저장·재로드·손상 설정 보존. 총 1,098개 검사 통과. 상세 기록은 artifacts/core-checks.log 참고.
 - `node --check StageControl/wwwroot/app.js`: 통과. 브라우저 기능 시험은 아닙니다.
 
 ## 요청한 장비 시나리오
@@ -42,3 +42,11 @@
 - 웹: Chromium에서 34개 UI 검사 통과. 320/375/390/600/768/1440px의 4개 탭에서 가로 넘침 없음, 로그인 오류/재시도, 키보드 탭 이동, 문구 자동 저장, 안내 끄기 요청, 보기 전용 조작 제한, 원격 입력 영역 간 포커스 이동과 탭 이탈 시 제어 해제를 확인했습니다.
 - 이 검사는 테스트용 API와 합성 이미지 스트림을 사용합니다. Windows 캡처·SendInput·실제 인증 서버·아이폰 Safari 동작을 검증한 결과로 해석하지 마세요.
 - 스크린샷: artifacts/ui/dashboard-desktop.png, dashboard-mobile.png, remote-mobile.png, login-desktop.png. 로그: artifacts/ui-checks.log.
+
+## v0.1.0-preview.5 원격 데스크톱 개선
+
+- .NET: 세로/가로/가상 데스크톱 축소 크기와 입력의 인증/역할/공유/로컬 허용/제어권/만료 조건 64가지 조합을 포함해 총 1,098개 검사 통과.
+- Chromium 기존 UI: 34개 검사 통과.
+- Chromium 원격 UI: 모의 서버를 이용한 28개 검사 통과. 세로 화면 전체 표시·비율 유지·레터박스 클릭 차단·hover 좌표·드래그 해제·실시간 문자·Ctrl+C 순서·한글 조합 1회 전송·전체 화면 키 입력/단축키·종료 시 해제·오래된 커서 응답 무시·PC 커서 모양/위치·창 크기/화질 재협상·포커스 이탈·모바일 대체 전체 화면·보기 전용/로컬 입력 금지 유지·행사 장면 변경 없음.
+- 위 브라우저 검사는 테스트용 API, 합성 이미지와 입력 기록을 사용합니다. 실제 GDI 화면 캡처/SendInput/Windows 콘솔/아이폰 Safari 시험은 하지 않았습니다. 기존 14개 장비 시나리오는 계속 미실행입니다.
+- 로그: artifacts/core-checks.log, ui-checks.log, remote-ui-checks.log. 세로 화면 배치 스크린샷: artifacts/ui/remote-portrait-fit.png (합성 화면).
