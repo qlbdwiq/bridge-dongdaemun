@@ -122,7 +122,8 @@ public sealed partial class OperatorWindow
             button.HorizontalContentAlignment = HorizontalAlignment.Left;
             navigation[key] = button; nav.Children.Add(button);
         }
-        rail.Children.Add(new Border { Background = Paint("#101824"), BorderBrush = Paint("#263243"), BorderThickness = new Thickness(0, 0, 1, 0), Child = rail });
+        rail.Children.Add(nav);
+        root.Children.Add(new Border { Background = Paint("#101824"), BorderBrush = Paint("#263243"), BorderThickness = new Thickness(0, 0, 1, 0), Child = rail });
 
         var work = new Grid { Margin = new Thickness(30, 24, 30, 16) };
         work.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
