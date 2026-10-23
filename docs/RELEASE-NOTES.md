@@ -1,4 +1,4 @@
-# StageControl v0.1.0-preview.1
+# StageControl v0.1.0-preview.2
 
 Windows x64 self-contained 미리보기 배포물입니다. ZIP 전체를 풀고 StageControl.exe를 실행하세요.
 
