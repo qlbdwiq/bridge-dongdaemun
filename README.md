@@ -1,6 +1,6 @@
 # StageControl
 
-Windows 10/11 x64 행사 안내·실제 프로그램 전환·LAN 원격 콘솔 제어 프로그램입니다. **v0.1.0-preview.3 — 현장 투입 전 Windows 및 실장비 검증이 필요한 미리보기입니다.**
+Windows 10/11 x64 행사 안내·실제 프로그램 전환·LAN 원격 콘솔 제어 프로그램입니다. **v0.1.0-preview.4 — 현장 투입 전 Windows 및 실장비 검증이 필요한 미리보기입니다.**
 
 ## 실행
 
@@ -39,3 +39,13 @@ dotnet publish StageControl -c Release -r win-x64 --self-contained true -o artif
 ```
 
 `.github/workflows/release.yml`은 `v*` 태그 push 시 Windows에서 검사/빌드하고 GitHub 미리보기 Release를 게시합니다. 원격 게시는 실제 workflow 성공 여부를 확인해야 합니다.
+
+## UI 개발 검증
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/ui-smoke.py
+```
+
+테스트용 API/화면 데이터를 이용해 반응형 레이아웃, 탭 이동, 버튼 연결, 문구 저장과 권한별 UI를 검사합니다. 실제 Windows 캡처/입력은 검사하지 않습니다. 스크린샷과 기록은 `artifacts/ui`에 생성됩니다. 시스템 Chromium이 없으면 Playwright가 설치한 브라우저를 사용합니다.

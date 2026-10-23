@@ -35,3 +35,10 @@
 ## v0.1.0-preview.3 변경 검증
 
 안내 화면 끄기 버튼을 운영자 앱과 웹 대시보드에 추가했습니다. Windows x64 publish와 웹 JavaScript 구문 검사를 실행했습니다. 실제 Windows에서 버튼 클릭 후 숨김/다시 표시, 끈 상태에서 문구 수정·모니터 변경 시 숨김 유지, 웹 보기 전용 계정의 요청 거부는 미실행입니다.
+
+## v0.1.0-preview.4 UI 개편
+
+- 운영자 앱: WPF 테마와 페이지 레이아웃 컴파일, Windows x64 self-contained 빌드. 실제 Windows에서의 시각 확인/GUI 조작은 미실행입니다.
+- 웹: Chromium에서 34개 UI 검사 통과. 320/375/390/600/768/1440px의 4개 탭에서 가로 넘침 없음, 로그인 오류/재시도, 키보드 탭 이동, 문구 자동 저장, 안내 끄기 요청, 보기 전용 조작 제한, 원격 입력 영역 간 포커스 이동과 탭 이탈 시 제어 해제를 확인했습니다.
+- 이 검사는 테스트용 API와 합성 이미지 스트림을 사용합니다. Windows 캡처·SendInput·실제 인증 서버·아이폰 Safari 동작을 검증한 결과로 해석하지 마세요.
+- 스크린샷: artifacts/ui/dashboard-desktop.png, dashboard-mobile.png, remote-mobile.png, login-desktop.png. 로그: artifacts/ui-checks.log.
