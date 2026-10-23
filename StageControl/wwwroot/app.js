@@ -195,7 +195,9 @@ function options(id, items, value, text) {
 
 function updatePreview(saved) {
   $("previewTitle").textContent = saved.title;
+  $("previewTitle").style.display = saved.title ? "" : "none";
   $("previewBody").textContent = saved.body;
+  $("previewBody").style.display = saved.body ? "" : "none";
   $("previewStatus").textContent = saved.status || "행사 안내";
 }
 

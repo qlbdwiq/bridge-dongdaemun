@@ -234,6 +234,8 @@ public sealed partial class OperatorWindow
         inputButton.Content = InputEnabled ? "원격 입력 일시정지" : "원격 입력 허용";
         inputButton.IsEnabled = Sharing;
         previewTitle.Text = Store.Data.Scene.Title; previewBody.Text = Store.Data.Scene.Body; previewStatus.Text = Store.Data.Scene.Status;
+        previewTitle.Visibility = Store.Data.Scene.Title == "" ? Visibility.Collapsed : Visibility.Visible;
+        previewBody.Visibility = Store.Data.Scene.Body == "" ? Visibility.Collapsed : Visibility.Visible;
         if (PairCode != "") pairing.Text = PairExpiry > DateTimeOffset.UtcNow ? $"{PairCode}  ·  {(int)Math.Ceiling((PairExpiry - DateTimeOffset.UtcNow).TotalMinutes)}분 남음" : "페어링 코드 만료";
     }
 
