@@ -1,4 +1,6 @@
-# StageControl v0.1.0-preview.2
+# StageControl v0.1.0-preview.3
+
+운영자 앱과 웹 대시보드에 **안내 화면 끄기** 버튼을 추가했습니다. 안내 창을 숨겨 기존 Windows 화면으로 돌아가며 문구와 프리셋은 유지합니다.
 
 Windows x64 self-contained 미리보기 배포물입니다. ZIP 전체를 풀고 StageControl.exe를 실행하세요.
 

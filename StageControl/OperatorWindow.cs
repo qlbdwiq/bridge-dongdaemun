@@ -14,7 +14,7 @@ public sealed class OperatorWindow : Window {
  public Store Store {get;}=new();
  public bool Sharing {get;private set;}
  public bool InputEnabled {get;private set;}
- public string Mode {get;private set;}="안내";
+ public string Mode {get;private set;}="Windows";
  public string PairCode {get;private set;}="";
  public DateTimeOffset PairExpiry {get;private set;}
  public Server? Server;
@@ -35,7 +35,7 @@ public sealed class OperatorWindow : Window {
  void Button(string s,Action a){var b=new Button(){Content=s,Padding=new Thickness(14,9,14,9),Margin=new Thickness(0,4,0,4)};b.Click+=(_,_)=>{try{a();}catch(Exception ex){Error(ex);}};panel.Children.Add(b);}
  Label("StageControl — 행사 운영");panel.Children.Add(status);Label("행사장 디스플레이");panel.Children.Add(displays);RefreshDisplays();displays.SelectionChanged+=(_,_)=>{if(displays.SelectedItem is Desktop.Monitor m){Store.Data.Display=m.Id;Store.Save();if(stage.IsVisible)ShowGuide();}};
  title.Text=Store.Data.Scene.Title;body.Text=Store.Data.Scene.Body;panel.Children.Add(title);panel.Children.Add(body);Button("안내 문구 적용",()=>{Store.Data.Scene.Title=title.Text;Store.Data.Scene.Body=body.Text;ApplyScene(Store.Data.Scene);});
- Button("안내 화면 표시 · Ctrl+Alt+F11",ShowGuide);panel.Children.Add(windows);Button("실행 중인 창 새로 고침",()=>windows.ItemsSource=Desktop.Windows());windows.ItemsSource=Desktop.Windows();Button("선택 프로그램 송출 · Ctrl+Alt+F12",()=>{if(windows.SelectedItem is Desktop.WindowItem w)target=w.Handle;ShowProgram(target);});
+ Button("안내 화면 표시 · Ctrl+Alt+F11",ShowGuide);Button("안내 화면 끄기 · Windows 화면 보기",HideGuide);panel.Children.Add(windows);Button("실행 중인 창 새로 고침",()=>windows.ItemsSource=Desktop.Windows());windows.ItemsSource=Desktop.Windows();Button("선택 프로그램 송출 · Ctrl+Alt+F12",()=>{if(windows.SelectedItem is Desktop.WindowItem w)target=w.Handle;ShowProgram(target);});
  Button("EXE 등록",()=>{var dialog=new OpenFileDialog(){Filter="Windows 프로그램|*.exe"};if(dialog.ShowDialog()==true){Store.Data.Programs[Path.GetFileNameWithoutExtension(dialog.FileName)]=dialog.FileName;Store.Save();}});
  Label("원격 접속 — 명시적으로 활성화해야 화면을 공유합니다");panel.Children.Add(address);panel.Children.Add(qr);
  var password=new PasswordBox();panel.Children.Add(password);Button("관리자 암호 설정 / 변경 (12자 이상)",()=>{if(password.Password.Length<12)throw new Exception("암호는 12자 이상 입력하세요");Store.SetPassword(password.Password);password.Clear();Server?.Revoke();});
@@ -44,7 +44,7 @@ public sealed class OperatorWindow : Window {
  Button("페어링 코드 생성 (5분)",()=>{PairCode=System.Security.Cryptography.RandomNumberGenerator.GetInt32(100000,1000000).ToString();PairExpiry=DateTimeOffset.UtcNow.AddMinutes(5);address.Text=Server?.Address+"\n보기 전용 페어링 코드: "+PairCode;});
  Button("원격 접속 즉시 종료 · Ctrl+Alt+F10",StopRemote);
  Loaded+=async(_,_)=>{hwnd=new WindowInteropHelper(this).Handle;HwndSource.FromHwnd(hwnd).AddHook(Hook);foreach(var binding in Store.Data.Hotkeys){var id=binding.Key;if(!Desktop.RegisterHotKey(hwnd,id,0x4000|binding.Value.Modifiers,binding.Value.Key))Store.Log("단축키 등록 실패 "+id);}try{Server=new Server(this);await Server.Start();address.Text=Server.Address+"\nHTTPS 인증서를 클라이언트에서 신뢰해야 합니다.";using var generator=new QRCoder.QRCodeGenerator();using var data=generator.CreateQrCode(Server.Address,QRCoder.QRCodeGenerator.ECCLevel.Q);using var code=new QRCoder.PngByteQRCode(data);qr.Source=Image(code.GetGraphic(6));}catch(Exception ex){Error(ex);}};
- stage.Closing+=(_,e)=>{if(!closing){e.Cancel=true;stage.Hide();Mode="Windows";}};
+ stage.Closing+=(_,e)=>{if(!closing){e.Cancel=true;HideGuide();}};
  timer.Tick+=(_,_)=>{Render();UpdateStatus();if(Mode=="프로그램"&&!Desktop.Windows().Any(w=>w.Handle==target))ShowGuide();};timer.Start();SystemEvents.DisplaySettingsChanged+=DisplayChanged;
  Closed+=async(_,_)=>{timer.Stop();SystemEvents.DisplaySettingsChanged-=DisplayChanged;for(int id=10;id<=12;id++)Desktop.UnregisterHotKey(hwnd,id);StopRemote();closing=true;stage.Close();if(Server!=null)await Server.DisposeAsync();};UpdateStatus();
  }
@@ -54,6 +54,7 @@ public sealed class OperatorWindow : Window {
  public void Error(Exception ex){Store.Log(ex.ToString());MessageBox.Show(this,ex.Message,"StageControl",MessageBoxButton.OK,MessageBoxImage.Warning);}
  public void StopRemote(){Sharing=false;InputEnabled=false;Server?.Revoke();UpdateStatus();}
  public void UpdateStatus()=>status.Text=$"송출: {Mode} | 공유: {(Sharing?"켜짐":"꺼짐")} | 원격 입력: {(InputEnabled?"허용 — 현장 터치와 포커스 충돌 주의":"중지")} | 연결: {Server?.SessionCount??0}";
+ public void HideGuide(){stage.Hide();Mode="Windows";UpdateStatus();}
  public void ShowGuide(){var id=(displays.SelectedItem as Desktop.Monitor)?.Id??Store.Data.Display;var b=Desktop.Bounds(id);stage.Show();var h=new WindowInteropHelper(stage).Handle;stage.Topmost=true;NativePlace(h,b.X,b.Y,b.Width,b.Height);Mode="안내";Render();}
  [System.Runtime.InteropServices.DllImport("user32.dll",EntryPoint="SetWindowPos")]static extern bool NativePlace(IntPtr h,IntPtr after,int x,int y,int w,int ht,uint f);
  static void NativePlace(IntPtr h,int x,int y,int w,int ht)=>NativePlace(h,new IntPtr(-1),x,y,w,ht,0x40);
