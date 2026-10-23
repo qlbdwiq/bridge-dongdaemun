@@ -1,0 +1,6 @@
+**/bin/
+**/obj/
+artifacts/
+.vs/
+StageControl/settings.json*
+StageControl/audit.log*
