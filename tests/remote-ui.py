@@ -85,6 +85,12 @@ try:
         page.mouse.move(full_image['x']+full_image['width']*.3,full_image['y']+full_image['height']*.4)
         page.wait_for_timeout(80)
         check(len(packets(calls,'mouse')) == before, 'fullscreen hover sends no remote input')
+        expect(page.locator('#remoteCursor')).to_be_visible()
+        cursor_left=page.locator('#remoteCursor').evaluate('element=>parseFloat(element.style.left)')
+        cursor_top=page.locator('#remoteCursor').evaluate('element=>parseFloat(element.style.top)')
+        layer_size=page.locator('#cursorLayer').evaluate('element=>[element.clientWidth,element.clientHeight]')
+        check(abs(cursor_left/layer_size[0]-.3)<.02 and abs(cursor_top/layer_size[1]-.4)<.02, 'fullscreen hover shows the local pointer at the mouse position')
+        check(page.evaluate("document.getElementById('screenbox').classList.contains('remote-cursor-visible')"), 'native cursor is hidden only while the remote marker is visible')
         page.mouse.click(full_image['x']+full_image['width']*.3,full_image['y']+full_image['height']*.4)
         page.wait_for_timeout(50)
         clicked = packets(calls,'mouse')[before:]
