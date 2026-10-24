@@ -222,10 +222,15 @@ window.addEventListener("resize", updateViewport);
 window.visualViewport?.addEventListener("resize", updateViewport);
 
 let cursor = { x: 0, y: 0, visible: false, shape: "default" };
+let localPointerSequence = -1;
 function positionCursor() {
   const marker = $("remoteCursor"),
     layer = $("cursorLayer");
   marker.hidden = !hasFrame || !cursor.visible;
+  $("screenbox").classList.toggle(
+    "remote-cursor-visible",
+    hasFrame && cursor.visible,
+  );
   marker.dataset.shape = shapes.has(cursor.shape) ? cursor.shape : "default";
   marker.style.left = `${cursor.x * Math.max(0, layer.clientWidth - 1)}px`;
   marker.style.top = `${cursor.y * Math.max(0, layer.clientHeight - 1)}px`;
@@ -237,7 +242,13 @@ function handleWireMessage(message) {
       message.cursor &&
       (!controlled || (message.seq || 0) >= lastPointerSequence)
     ) {
-      cursor = message.cursor;
+      // The local pointer owns the marker position while it is over the
+      // image, until a newer acknowledged input syncs the PC cursor back.
+      // Hover still sends no input to the PC.
+      cursor =
+        controlled && (message.seq || 0) <= localPointerSequence
+          ? { ...message.cursor, x: cursor.x, y: cursor.y, visible: true }
+          : message.cursor;
       positionCursor();
     }
     $("streamResolution").textContent =
@@ -281,6 +292,7 @@ function stop() {
   cursor.visible = false;
   wireSequence = 0;
   lastPointerSequence = 0;
+  localPointerSequence = -1;
   lastViewport = "";
   if (objectUrl) {
     URL.revokeObjectURL(objectUrl);
@@ -514,6 +526,12 @@ $("screen").onpointerdown = (event) => {
 $("screen").onpointermove = (event) => {
   if (!controlled) return;
   if (pointer && event.pointerId !== pointer.id) return;
+  const local = point(event);
+  if (local) {
+    cursor = { ...cursor, x: local.x, y: local.y, visible: true };
+    localPointerSequence = lastPointerSequence;
+    positionCursor();
+  }
   if (
     pointer &&
     Math.hypot(event.clientX - pointer.x, event.clientY - pointer.y) > 8 &&
@@ -542,6 +560,9 @@ $("screen").onpointerup = (event) => {
   pointer = null;
 };
 $("screen").onpointercancel = () => releaseInput();
+$("screen").onpointerleave = () => {
+  localPointerSequence = -1;
+};
 $("screen").oncontextmenu = (event) => event.preventDefault();
 $("screen").addEventListener(
   "wheel",

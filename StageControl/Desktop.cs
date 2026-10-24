@@ -24,7 +24,7 @@ public static class Desktop {
    var source=GetDC(IntPtr.Zero);if(source==IntPtr.Zero)throw new System.ComponentModel.Win32Exception();
    IntPtr destination=IntPtr.Zero;
    try{destination=graphics.GetHdc();SetStretchBltMode(destination,4);SetBrushOrgEx(destination,0,0,IntPtr.Zero);
-    if(!StretchBlt(destination,0,0,fit.Width,fit.Height,source,bounds.X,bounds.Y,bounds.Width,bounds.Height,0x40CC0020))throw new System.ComponentModel.Win32Exception();
+    if(!StretchBlt(destination,0,0,fit.Width,fit.Height,source,bounds.X,bounds.Y,bounds.Width,bounds.Height,0x00CC0020))throw new System.ComponentModel.Win32Exception();
    }finally{if(destination!=IntPtr.Zero)graphics.ReleaseHdc(destination);ReleaseDC(IntPtr.Zero,source);}
   }
   using var memory=new MemoryStream();var encoder=ImageCodecInfo.GetImageEncoders().First(x=>x.MimeType=="image/jpeg");

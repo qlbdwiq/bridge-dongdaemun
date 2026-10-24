@@ -1209,7 +1209,7 @@ summary {
   flex: none;
   object-fit: contain;
 }
-#screenbox.is-controlling #screen {
+#screenbox.is-controlling.remote-cursor-visible #screen {
   cursor: none;
 }
 #screenbox:fullscreen,
