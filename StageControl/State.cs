@@ -27,6 +27,7 @@ public sealed class Settings {
  public List<Scene> Presets {get;set;}=new(){new(),new(){Name="행사 진행 중",Title="행사 진행 중"},new(){Name="휴식 시간",Title="잠시 쉬어갑니다"},new(){Name="행사 종료",Title="감사합니다"}};
  public Dictionary<string,string> Programs {get;set;}=new();
  public string Display {get;set;}="";
+ public string ProgramDisplay {get;set;}="";
  public string PasswordHash {get;set;}="";
  public string PasswordSalt {get;set;}="";
  public int Port {get;set;}=7443;

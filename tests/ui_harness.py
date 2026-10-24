@@ -22,7 +22,7 @@ FIXTURE = {
               'body': '행사가 곧 시작됩니다.\n편안한 마음으로 잠시만 기다려 주세요.', 'background': '#101827', 'foreground': '#ffffff',
               'fontSize': 64, 'fontFamily': 'Malgun Gothic', 'alignment': 'Center', 'imagePath': '', 'logoPath': '',
               'backgroundPath': '', 'status': '행사 시작 전', 'showClock': True, 'countdownEnd': None},
-    'presets': [], 'mode': '안내', 'input': True, 'control': True, 'sessionCount': 2, 'display': 'DISPLAY2',
+    'presets': [], 'mode': '안내', 'input': True, 'control': True, 'sessionCount': 2, 'display': 'DISPLAY2', 'programDisplay': 'DISPLAY1',
     'monitors': [{'id': 'DISPLAY1', 'x': 0, 'y': 0, 'width': 1920, 'height': 1080, 'primary': True},
                  {'id': 'DISPLAY2', 'x': 1920, 'y': 0, 'width': 3840, 'height': 2160, 'primary': False}],
     'windows': [{'handle': 123, 'title': '행사 발표 자료 - PowerPoint', 'process': 'POWERPNT'}],

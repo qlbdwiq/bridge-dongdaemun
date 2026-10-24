@@ -162,7 +162,7 @@ public sealed partial class OperatorWindow
         var preview = new Border { MinHeight = 245, Background = Paint("#0B1420"), BorderBrush = Paint("#304156"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(8), Padding = new Thickness(24), Child = Stack(previewStatus, previewTitle, previewBody) };
         var programButton = ActionButton("선택 프로그램 송출", () => { if (windows.SelectedItem is not Desktop.WindowItem window) throw new Exception("송출할 프로그램 창을 선택하세요"); target = window.Handle; ShowProgram(target); }, "PrimaryButton");
         var refresh = ActionButton("창 목록 새로 고침", () => windows.ItemsSource = Desktop.Windows());
-        var left = Stack(Card(Stack(Heading("저장된 안내 콘텐츠"), preview)), Card(Stack(Heading("실제 프로그램 송출"), Text("선택한 창을 행사장 디스플레이로 이동합니다. 터치 입력은 실제 프로그램에 전달됩니다."), Field("실행 중인 창", windows), programButton, refresh)));
+        var left = Stack(Card(Stack(Heading("저장된 안내 콘텐츠"), preview)), Card(Stack(Heading("실제 프로그램 송출"), Text("선택한 창을 송출 디스플레이로 이동합니다. 터치 입력은 실제 프로그램에 전달됩니다."), Field("송출 디스플레이", programDisplays), Field("실행 중인 창", windows), programButton, refresh)));
         displayDetail.TextWrapping = TextWrapping.Wrap; displayDetail.Foreground = Paint("#9CAEC3"); displayDetail.Margin = new Thickness(0, 0, 0, 14);
         var right = Stack(Card(Stack(Heading("송출 디스플레이"), Field("모니터 선택", displays), displayDetail, Text("Windows에서 디스플레이를 확장 모드로 설정하고 행사장 모니터를 선택하세요.", 12))), Card(Stack(Heading("빠른 작업"), ActionButton("안내 문구 편집", () => Navigate("scene")), ActionButton("스마트폰 연결", () => Navigate("remote")), Text($"안내 표시   {Shortcut(11)}\n프로그램    {Shortcut(12)}\n원격 종료   {Shortcut(10)}", 12))));
         Page("dashboard", Columns(left, right));
@@ -227,6 +227,8 @@ public sealed partial class OperatorWindow
         displayState.Text = monitor == null ? "선택 안 됨" : $"{monitor.Width} × {monitor.Height}";
         displayState.ToolTip = monitor?.Id;
         displayDetail.Text = monitor == null ? "연결된 모니터가 없습니다." : $"{monitor.Id}\n위치 {monitor.X}, {monitor.Y} · {(monitor.Primary ? "Windows 주 모니터" : "확장 모니터")}";
+        var programItems = programDisplays.ItemsSource as Desktop.Monitor[] ?? Array.Empty<Desktop.Monitor>();
+        programDisplays.SelectedItem = programItems.FirstOrDefault(x => x.Id == Store.Data.ProgramDisplay) ?? programItems.FirstOrDefault(x => x.Id == Store.Data.Display) ?? programItems.FirstOrDefault();
         remoteState.Text = !Sharing ? "공유 꺼짐" : InputEnabled ? "입력 허용" : "화면 공유 중";
         remoteState.Foreground = Paint(InputEnabled ? "#FFD58D" : Sharing ? "#67E8C3" : "#A4B4C8");
         sessionState.Text = $"연결된 세션 {Server?.SessionCount ?? 0}개";

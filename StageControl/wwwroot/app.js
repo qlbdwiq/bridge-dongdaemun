@@ -262,6 +262,15 @@ async function refresh(initial) {
         ? "전체 모니터"
         : `${item.id} · ${item.width}×${item.height}`,
   );
+  options(
+    "programDisplay",
+    state.monitors,
+    (item) => item.id,
+    (item) => `${item.id} · ${item.width}×${item.height}`,
+  );
+  if (!$("programDisplay").dataset.touched)
+    $("programDisplay").value =
+      state.programDisplay || state.display || $("programDisplay").value;
   $("connectionAddress").textContent = location.origin;
   $("permissionLabel").textContent = state.control
     ? "관리자 · 화면 보기 및 조작"
@@ -410,10 +419,14 @@ for (const [id, command, message] of [
     await action(command, {
       handle: Number($("windows").value),
       name: $("programs").value,
+      monitor: command === "program" ? $("programDisplay").value : undefined,
     });
     await refresh(false);
     notify(message);
   });
+$("programDisplay").onchange = () => {
+  $("programDisplay").dataset.touched = "true";
+};
 
 $("preset").onclick = run(async () => {
   const selected = state.presets.find(
