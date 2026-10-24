@@ -34,9 +34,10 @@ Check(!store.CheckPassword("This is a test password 124!"),"PBKDF2 reject wrong 
 store.SetPassword("1234");
 Check(store.CheckPassword("1234"),"short password accepted after length policy removal");
 Check(!store.CheckPassword("12345"),"short password reject wrong value");
-store.Data.Scene.Title="한글 행사";store.Data.Scene.ShowClock=false;store.Save();
+store.Data.Scene.Title="한글 행사";store.Data.Scene.ShowClock=false;store.Data.ProgramDisplay="DISPLAY2";store.Save();
 var restored=new Store(dataRoot);Check(restored.Data.Scene.Title=="한글 행사","UTF-8 settings roundtrip");
 Check(!restored.Data.Scene.ShowClock,"clock-off choice persists");
+Check(restored.Data.ProgramDisplay=="DISPLAY2","program display persists");
 Check(restored.CheckPassword("1234"),"persisted short password verification");
 Check(!File.Exists(Path.Combine(dataRoot,"settings.json.tmp")),"atomic save leaves no temporary file");
 var legacyRoot=Path.Combine(dataRoot,"legacy");Directory.CreateDirectory(legacyRoot);File.WriteAllText(Path.Combine(legacyRoot,"settings.json"),"{\"Scene\":{\"Status\":\"대기 중\",\"ShowClock\":false}}");
