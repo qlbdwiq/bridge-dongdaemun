@@ -524,7 +524,8 @@ $("screen").onpointermove = (event) => {
     pointer.down = true;
     mouse(pointer.event, "down");
   }
-  if (event.pointerType === "mouse" || pointer?.down) {
+  // Hover must not move the shared Windows cursor; only an active drag sends moves.
+  if (pointer?.down) {
     pendingMove = event;
     if (!moveFrame) moveFrame = requestAnimationFrame(flushMove);
   }

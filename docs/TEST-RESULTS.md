@@ -50,3 +50,9 @@
 - Chromium 원격 UI: 모의 서버를 이용한 28개 검사 통과. 세로 화면 전체 표시·비율 유지·레터박스 클릭 차단·hover 좌표·드래그 해제·실시간 문자·Ctrl+C 순서·한글 조합 1회 전송·전체 화면 키 입력/단축키·종료 시 해제·오래된 커서 응답 무시·PC 커서 모양/위치·창 크기/화질 재협상·포커스 이탈·모바일 대체 전체 화면·보기 전용/로컬 입력 금지 유지·행사 장면 변경 없음.
 - 위 브라우저 검사는 테스트용 API, 합성 이미지와 입력 기록을 사용합니다. 실제 GDI 화면 캡처/SendInput/Windows 콘솔/아이폰 Safari 시험은 하지 않았습니다. 기존 14개 장비 시나리오는 계속 미실행입니다.
 - 로그: artifacts/core-checks.log, ui-checks.log, remote-ui-checks.log. 세로 화면 배치 스크린샷: artifacts/ui/remote-portrait-fit.png (합성 화면).
+
+## v0.1.0-preview.8 클릭 위치 입력
+
+- Chromium 원격 UI 30개 검사 통과: 일반/전체 화면에서 버튼을 누르지 않은 이동은 입력 패킷을 보내지 않음, 클릭 좌표와 down/up 순서, 드래그 해제, 키보드 및 기존 제어권 보호 동작 확인.
+- 기존 웹 UI 34개 및 .NET 핵심 검사 1,100개 통과. 핵심 검사 빌드의 기존 nullable 경고 CS8632 1건.
+- 브라우저 검사는 모의 API·화면·입력 기록을 사용합니다. 실제 Windows SendInput 및 iPhone/iPad 장비 시험은 미실행입니다.

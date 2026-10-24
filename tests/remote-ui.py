@@ -41,10 +41,10 @@ try:
         page.screenshot(path=str(OUTPUT/'remote-portrait-fit.png'))
         page.locator('#take').click()
         expect(page.locator('#controlStatus')).to_contain_text('제어 중')
+        before = len(packets(calls,'mouse'))
         page.mouse.move(image['x']+image['width']*.25, image['y']+image['height']*.75)
         page.wait_for_timeout(80)
-        moves = [item for item in packets(calls,'mouse') if item['action']=='move']
-        check(bool(moves) and abs(moves[-1]['x']-.25)<.02 and abs(moves[-1]['y']-.75)<.02, 'hover without a pressed button synchronizes pointer coordinates')
+        check(len(packets(calls,'mouse')) == before, 'hover without a pressed button sends no remote input')
         before = len(packets(calls,'mouse'))
         page.mouse.click(box['x']+8, box['y']+box['height']*.5)
         page.wait_for_timeout(50)
@@ -80,6 +80,15 @@ try:
         page.wait_for_function('document.fullscreenElement===document.getElementById("screenbox") || document.getElementById("screenbox").classList.contains("expanded")')
         expect(page.locator('#fullscreenStatus')).to_contain_text('제어 중')
         check(contained(page), 'portrait capture fits browser fullscreen without vertical overflow')
+        full_image = page.locator('#screen').bounding_box()
+        before = len(packets(calls,'mouse'))
+        page.mouse.move(full_image['x']+full_image['width']*.3,full_image['y']+full_image['height']*.4)
+        page.wait_for_timeout(80)
+        check(len(packets(calls,'mouse')) == before, 'fullscreen hover sends no remote input')
+        page.mouse.click(full_image['x']+full_image['width']*.3,full_image['y']+full_image['height']*.4)
+        page.wait_for_timeout(50)
+        clicked = packets(calls,'mouse')[before:]
+        check([item['action'] for item in clicked] == ['down','up'] and all(abs(item['x']-.3)<.02 and abs(item['y']-.4)<.02 for item in clicked), 'fullscreen click sends only down/up at the selected monitor coordinates')
         page.locator('#fullscreenShortcut').click()
         page.wait_for_timeout(50)
         check([(item['key'],item['down']) for item in packets(calls,'key')[-4:]]==[(18,True),(9,True),(9,False),(18,False)], 'fullscreen Alt+Tab button sends the shortcut to Windows')
@@ -94,10 +103,13 @@ try:
         expect(page.locator('#controlStatus')).to_contain_text('입력 잠김')
         check(not page.evaluate('!!document.fullscreenElement'), 'leaving fullscreen releases input control')
         page.locator('#take').click()
+        expect(page.locator('#controlStatus')).to_contain_text('제어 중')
+        # Chromium briefly suppresses clicks after leaving fullscreen.
+        page.wait_for_timeout(1200)
         channel=page.remote_streams[-1]
         page.locator('#remoteKeyboard').focus()
         image=page.locator('#screen').bounding_box()
-        page.mouse.move(image['x']+image['width']*.7,image['y']+image['height']*.6)
+        page.mouse.click(image['x']+image['width']*.7,image['y']+image['height']*.6)
         page.wait_for_timeout(50)
         latest_sequence=channel['seq']
         channel['send_frame'](image=False,cursor={'x':.1,'y':.1,'visible':True,'shape':'default'},seq=0)
