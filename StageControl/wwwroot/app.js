@@ -330,6 +330,7 @@ function fill() {
   ])
     $(key).value = scene[key];
   $("sceneStatus").value = scene.status;
+  $("showClock").checked = scene.showClock !== false;
 }
 
 async function save() {
@@ -348,6 +349,7 @@ async function save() {
     scene[key] = $(key).value;
   scene.fontSize = Number($("fontSize").value);
   scene.status = $("sceneStatus").value;
+  scene.showClock = $("showClock").checked;
   if (
     !Number.isFinite(scene.fontSize) ||
     scene.fontSize < 12 ||
@@ -389,6 +391,11 @@ for (const key of [
     editTimer = setTimeout(run(save), 350);
   };
 }
+$("showClock").onchange = () => {
+  clearTimeout(editTimer);
+  $("saveStatus").textContent = "저장 대기 중";
+  editTimer = setTimeout(run(save), 350);
+};
 
 for (const [id, command, message] of [
   ["guide", "guide", "안내 화면을 표시했습니다."],
