@@ -17,7 +17,8 @@ public sealed record Scene {
  public string ImagePath {get;set;}="";
  public string LogoPath {get;set;}="";
  public string BackgroundPath {get;set;}="";
- public string Status {get;set;}="대기 중";
+ public string Status {get;set;}="";
+ public bool ShowClock {get;set;}=true;
  public DateTimeOffset? CountdownEnd {get;set;}
 }
 public sealed record Hotkey(uint Modifiers,uint Key);
@@ -36,7 +37,7 @@ public sealed class Store {
  public Settings Data {get;private set;}=new();
  readonly object gate=new();
  readonly string directory;
- public Store(string? dataDirectory=null){directory=dataDirectory??Root;Directory.CreateDirectory(directory);var p=Path.Combine(directory,"settings.json");if(File.Exists(p)){try{Data=JsonSerializer.Deserialize<Settings>(File.ReadAllText(p))??new();}catch(Exception ex){Log("설정 손상: "+ex.Message);File.Copy(p,p+".corrupt-"+DateTime.UtcNow.Ticks);}}}
+ public Store(string? dataDirectory=null){directory=dataDirectory??Root;Directory.CreateDirectory(directory);var p=Path.Combine(directory,"settings.json");if(File.Exists(p)){try{Data=JsonSerializer.Deserialize<Settings>(File.ReadAllText(p))??new();}catch(Exception ex){Log("설정 손상: "+ex.Message);File.Copy(p,p+".corrupt-"+DateTime.UtcNow.Ticks);}}if(Data.Scene.Status=="대기 중")Data.Scene.Status="";foreach(var preset in Data.Presets)if(preset.Status=="대기 중")preset.Status="";}
  public void Save(){lock(gate){var p=Path.Combine(directory,"settings.json");File.WriteAllText(p+".tmp",JsonSerializer.Serialize(Data,new JsonSerializerOptions{WriteIndented=true}));File.Move(p+".tmp",p,true);}}
  public void SetPassword(string password){Data.PasswordSalt=Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));Data.PasswordHash=Convert.ToBase64String(Rfc2898DeriveBytes.Pbkdf2(password,Convert.FromBase64String(Data.PasswordSalt),210000,HashAlgorithmName.SHA256,32));Save();}
  public bool CheckPassword(string password)=>Data.PasswordHash!=""&&CryptographicOperations.FixedTimeEquals(Convert.FromBase64String(Data.PasswordHash),Rfc2898DeriveBytes.Pbkdf2(password,Convert.FromBase64String(Data.PasswordSalt),210000,HashAlgorithmName.SHA256,32));
