@@ -166,7 +166,8 @@ public sealed partial class OperatorWindow
         displayDetail.TextWrapping = TextWrapping.Wrap; displayDetail.Foreground = Paint("#9CAEC3"); displayDetail.Margin = new Thickness(0, 0, 0, 14);
         var right = Stack(Card(Stack(Heading("송출 디스플레이"), Field("모니터 선택", displays), displayDetail, Text("Windows에서 디스플레이를 확장 모드로 설정하고 행사장 모니터를 선택하세요.", 12))), Card(Stack(Heading("빠른 작업"), ActionButton("안내 문구 편집", () => Navigate("scene")), ActionButton("스마트폰 연결", () => Navigate("remote")), Text($"안내 표시   {Shortcut(11)}\n프로그램    {Shortcut(12)}\n원격 종료   {Shortcut(10)}", 12))));
         Page("dashboard", Columns(left, right));
-        Page("scene", Card(Stack(Heading("행사 안내 문구"), Text("수정한 문구를 적용하면 표시 중인 안내 화면에 바로 반영됩니다."), Field("제목", title), Field("본문", body), ActionButton("안내 문구 적용", () => { ApplyScene(Store.Data.Scene with { Title = title.Text, Body = body.Text }); }, "PrimaryButton"), Text("안내 화면을 꺼도 저장한 문구는 유지됩니다. 프리셋·이미지·디자인은 웹 제어판에서 편집할 수 있습니다.", 12))));
+        showClock.Foreground = Paint("#F2F6FC"); showClock.Margin = new Thickness(0, 0, 0, 16);
+        Page("scene", Card(Stack(Heading("행사 안내 문구"), Text("수정한 문구를 적용하면 표시 중인 안내 화면에 바로 반영됩니다."), Field("제목", title), Field("본문", body), showClock, ActionButton("안내 문구 적용", () => { ApplyScene(Store.Data.Scene with { Title = title.Text, Body = body.Text, ShowClock = showClock.IsChecked == true }); }, "PrimaryButton"), Text("안내 화면을 꺼도 저장한 문구는 유지됩니다. 프리셋·이미지·디자인은 웹 제어판에서 편집할 수 있습니다.", 12))));
 
         sharingButton = ActionButton("원격 화면 공유 켜기", () => { if (Store.Data.PasswordHash == "") throw new Exception("설정에서 관리자 암호를 먼저 설정하세요"); Sharing = !Sharing; if (!Sharing) StopRemote(); UpdateStatus(); }, "PrimaryButton");
         inputButton = ActionButton("원격 입력 허용", () => { if (!Sharing) throw new Exception("화면 공유를 먼저 켜세요"); InputEnabled = !InputEnabled; if (!InputEnabled) Server?.ReleaseControl(); UpdateStatus(); });
