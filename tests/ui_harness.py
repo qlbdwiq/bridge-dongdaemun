@@ -21,7 +21,7 @@ FIXTURE = {
     'scene': {'name': '행사 시작 전', 'title': '동대문 브릿지에 오신 것을\n환영합니다',
               'body': '행사가 곧 시작됩니다.\n편안한 마음으로 잠시만 기다려 주세요.', 'background': '#101827', 'foreground': '#ffffff',
               'fontSize': 64, 'fontFamily': 'Malgun Gothic', 'alignment': 'Center', 'imagePath': '', 'logoPath': '',
-              'backgroundPath': '', 'status': '행사 시작 전', 'countdownEnd': None},
+              'backgroundPath': '', 'status': '행사 시작 전', 'showClock': True, 'countdownEnd': None},
     'presets': [], 'mode': '안내', 'input': True, 'control': True, 'sessionCount': 2, 'display': 'DISPLAY2',
     'monitors': [{'id': 'DISPLAY1', 'x': 0, 'y': 0, 'width': 1920, 'height': 1080, 'primary': True},
                  {'id': 'DISPLAY2', 'x': 1920, 'y': 0, 'width': 3840, 'height': 2160, 'primary': False}],
@@ -121,4 +121,5 @@ def login(page):
     page.locator('#password').fill('ui-fixture-password')
     page.locator('#password').press('Enter')
     expect(page.locator('#app')).to_be_visible()
+
 
