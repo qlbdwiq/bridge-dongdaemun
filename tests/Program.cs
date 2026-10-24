@@ -24,6 +24,8 @@ for(int flags=0;flags<64;flags++){
  bool accepted=Rules.CanInput((flags&1)!=0,(flags&2)!=0,(flags&4)!=0,(flags&8)!=0,(flags&16)!=0,(flags&32)!=0);
  Check(accepted==(flags==63),"input requires valid auth, control role, sharing, local permission, ownership and lease: "+flags);
 }
+Check(new Scene().Status=="","guide has no default waiting status");
+Check(new Scene().ShowClock,"guide clock shown unless turned off");
 var store=new Store(dataRoot);
 Check(!store.CheckPassword("wrong"),"no default administrator password");
 store.SetPassword("This is a test password 123!");
@@ -32,10 +34,17 @@ Check(!store.CheckPassword("This is a test password 124!"),"PBKDF2 reject wrong 
 store.SetPassword("1234");
 Check(store.CheckPassword("1234"),"short password accepted after length policy removal");
 Check(!store.CheckPassword("12345"),"short password reject wrong value");
-store.Data.Scene.Title="한글 행사";store.Save();
+store.Data.Scene.Title="한글 행사";store.Data.Scene.ShowClock=false;store.Save();
 var restored=new Store(dataRoot);Check(restored.Data.Scene.Title=="한글 행사","UTF-8 settings roundtrip");
+Check(!restored.Data.Scene.ShowClock,"clock-off choice persists");
 Check(restored.CheckPassword("1234"),"persisted short password verification");
 Check(!File.Exists(Path.Combine(dataRoot,"settings.json.tmp")),"atomic save leaves no temporary file");
+var legacyRoot=Path.Combine(dataRoot,"legacy");Directory.CreateDirectory(legacyRoot);File.WriteAllText(Path.Combine(legacyRoot,"settings.json"),"{\"Scene\":{\"Status\":\"대기 중\",\"ShowClock\":false}}");
+var legacy=new Store(legacyRoot);Check(legacy.Data.Scene.Status=="","saved waiting status cleared on load");
+Check(!legacy.Data.Scene.ShowClock,"saved clock-off choice restored");
+File.WriteAllText(Path.Combine(legacyRoot,"settings.json"),"{\"Scene\":{\"Status\":\"잠시 후 시작합니다\"}}");
+var custom=new Store(legacyRoot);Check(custom.Data.Scene.Status=="잠시 후 시작합니다","custom guide status preserved");
+Check(custom.Data.Scene.ShowClock,"clock defaults on when setting is absent");
 File.WriteAllText(Path.Combine(dataRoot,"settings.json"),"{broken");var recovered=new Store(dataRoot);
 Check(recovered.Data.Scene.Title=="환영합니다","corrupt settings fallback");
 Check(Directory.GetFiles(dataRoot,"settings.json.corrupt-*").Length==1,"corrupt settings preservation");
